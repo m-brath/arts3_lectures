@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<arts version="3" format="ascii">
+<Matrix version="2" type="Numeric" rank="2" shape="7 5">
+5.03e+10 0 0 2.3e+08 2.3e+08 
+5.176e+10 0 0 2.3e+08 2.3e+08 
+5.28e+10 0 0 2.3e+08 2.3e+08 
+5.375e+10 0 0 2.3e+08 2.3e+08 
+5.494e+10 0 0 2.3e+08 2.3e+08 
+5.666e+10 0 0 2.3e+08 2.3e+08 
+5.8e+10 0 0 2.3e+08 2.3e+08
+</Matrix>
+</arts>

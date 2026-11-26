@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<arts version="3" format="ascii">
+<Matrix version="2" type="Numeric" rank="2" shape="6 5">
+1.8331e+11 6e+08 0 2e+08 2e+08 
+1.8331e+11 1.5e+09 0 2e+08 2e+08 
+1.8331e+11 2.5e+09 0 2e+08 2e+08 
+1.8331e+11 3.5e+09 0 2e+08 2e+08 
+1.8331e+11 5e+09 0 2e+08 2e+08 
+1.8331e+11 7.5e+09 0 1e+09 1e+09
+</Matrix>
+</arts>
