@@ -5,11 +5,11 @@ H2O profile from a simulated, upward-looking 22 GHz water-vapor radiometer.
 The profile and a priori covariance retain the legacy exercise's 48 retrieval
 levels.
 
-Use the repository's `srs` environment and run commands from this directory:
+Use the repository's `arts3Lectures` environment and run commands from this directory:
 
 ```sh
-mamba run -n srs python simulate_measurement_pyarts3.py
-mamba run -n srs python oem_pyarts3.py
+mamba run -n arts3Lectures python simulate_measurement_pyarts3.py
+mamba run -n arts3Lectures python oem_pyarts3.py
 ```
 
 The generator writes deterministic synthetic data as ARTS 3 `GriddedField1`

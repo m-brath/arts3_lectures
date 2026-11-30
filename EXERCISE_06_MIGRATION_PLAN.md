@@ -7,7 +7,7 @@ Port the complete non-linear inversion exercise from
 `06-non_lin_inversion/` in this repository. Preserve the two student
 notebooks, both worked retrieval scripts, five HAMP-like channel bands,
 supporting image and data, and the full flight-segment workflow. Use the
-repository's `srs` environment and pyarts3. Regenerate observations for all
+repository's `arts3Lectures` environment and pyarts3. Regenerate observations for all
 five bands with the ARTS 3 forward model, starting from the supplied legacy
 atmospheric profiles. Use NeDT squared for measurement covariance.
 
@@ -90,7 +90,7 @@ and must be superseded, in clearly separate files, by ARTS 3 regenerations.
       editable student work while updating imports, data loading, signatures,
       units and the broken `.xml.xml` filenames (both notebooks, line 99).
       Both notebooks begin with `%matplotlib widget`, but `ipywidgets` is not
-      installed in `srs`: switch to `%matplotlib inline` or document the extra
+      installed in `arts3Lectures`: switch to `%matplotlib inline` or document the extra
       dependency. Port the two worked scripts including single-profile
       diagnostics (50 GHz T retrieval, idx 328; 183 GHz WV retrieval) and
       segment plots; retain all five bands for students' channel selection.
@@ -101,7 +101,7 @@ and must be superseded, in clearly separate files, by ARTS 3 regenerations.
       preparation script as reference only, with its external path clearly
       identified (`/scratch2/u237/user_data/mbrath/EarthCARE_Scenes/39320_test_data/`).
 5. **Validate**
-    - In `srs`, syntax-check migrated Python files, confirm data round trips and
+    - In `arts3Lectures`, syntax-check migrated Python files, confirm data round trips and
       dimension/order/units consistency, and test that regeneration is
       repeatable with the fixed seed. Validate finite spectra and Jacobians,
       sensor response normalization and sidebands on all bands, and surface
@@ -113,7 +113,7 @@ and must be superseded, in clearly separate files, by ARTS 3 regenerations.
       finite profile, error, fit, averaging-kernel and gain shapes; test a
       single observation and multiple segment profiles, and verify objective
       improvement and residuals using the internally consistent observations.
-    - Execute both notebooks in `srs` with the student blanks retained, exercise
+    - Execute both notebooks in `arts3Lectures` with the student blanks retained, exercise
       completed retrievals through the worked scripts, and verify all figures
       are finite/nonempty. Run the full segment workflow and all five-band
       generator when feasible; if computational resources prevent a full run,
@@ -132,6 +132,7 @@ and must be superseded, in clearly separate files, by ARTS 3 regenerations.
   scientific deviations with comparison data.
 - The legacy notebooks are student exercises, not completed solutions. The
   worked Python scripts are the accompanying solution/reference workflows.
-- `mamba run -n srs` resolves to a wrong prefix (`~/mamba/envs/srs`) in the
-  current shell; use `$HOME/miniforge3/envs/srs/bin/python` (or fix the
-  environment) when validating.
+- The former `mamba run -n srs` prefix-resolution issue no longer applies:
+  `mamba run -n arts3Lectures` resolves to
+  `$HOME/miniforge3/envs/arts3Lectures` (use
+  `$HOME/miniforge3/envs/arts3Lectures/bin/python` as fallback).

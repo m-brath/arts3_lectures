@@ -9,16 +9,16 @@ profiles, ~200 km, tropical Pacific), the same five HAMP channel sets
 sidebands, NeDT per band), nadir view from 15 km altitude, surface
 temperature 300 K and reflectivity 0.4.
 
-Use the repository's `srs` environment and run commands from this directory:
+Use the repository's `arts3Lectures` environment and run commands from this directory:
 
 ```sh
-mamba run -n srs python simulate_airborne_measurement_pyarts3.py   # ~1.5 min
-mamba run -n srs python temperature_retrieval_pyarts3.py           # ~3 min
-mamba run -n srs python water_vapor_retrieval_pyarts3.py           # ~6 h (!)
+mamba run -n arts3Lectures python simulate_airborne_measurement_pyarts3.py   # ~1.5 min
+mamba run -n arts3Lectures python temperature_retrieval_pyarts3.py           # ~3 min
+mamba run -n arts3Lectures python water_vapor_retrieval_pyarts3.py           # ~6 h (!)
 ```
 
 If `mamba run` does not work on your machine, call
-`$HOME/miniforge3/envs/srs/bin/python` directly.  The first run downloads the
+`$HOME/miniforge3/envs/arts3Lectures/bin/python` directly.  The first run downloads the
 ARTS 3 absorption catalogues (cached under `~/.cache/arts/`).
 
 ## Workflow
@@ -106,7 +106,7 @@ ARTS 3 absorption catalogues (cached under `~/.cache/arts/`).
   `dropsonde["p"]`).  Generated files are plain ARTS 3 Matrix/Vector XML and
   are read by the same loaders.
 * **Notebooks** use `%matplotlib inline` (the `ipywidgets` backend used by
-  ARTS 2 is not installed in the `srs` environment).  The legacy typo
+  ARTS 2 is not installed in the `arts3Lectures` environment).  The legacy typo
   `y_obs_22GHz.xml.xml` in the task-cell example is fixed, and the sensor
   description comments now state the correct units (Hz).
 * **Reusable model.** `temperature_retrieval` and `watervapor_retrieval`
@@ -116,7 +116,7 @@ ARTS 3 absorption catalogues (cached under `~/.cache/arts/`).
 
 ## Validation
 
-* ARTS 3 forward model vs. ARTS 2.6 (pyarts still available in `srs`) for
+* ARTS 3 forward model vs. ARTS 2.6 (pyarts still available in `arts3Lectures`) for
   the dropsonde profile, V band: max |ΔBT| = 1.83 K (surface-sensitive
   channels only; the four opaque channels agree within 0.1 K).
 * Temperature Jacobian (analytic) vs. central finite differences: max
