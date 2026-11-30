@@ -14,9 +14,7 @@ This is the ARTS3 migration of the 2.6 exercise 04-jacobian.  It computes:
   integral of the extinction coefficient from the top of the atmosphere down
   to  altitude  ``z``).
 """
-import os
 import re
-import xml.etree.ElementTree as ET
 
 import numpy as np
 import pyarts3 as pa
@@ -45,12 +43,11 @@ def tag2tex(tag):
 def species_from_tags(tags):
     """Translate the lecture species tags to ARTS3 absorption species.
 
-    ARTS 3 uses the ``lines/`` line files in  ``arts - cat - data - trunk``
-    for bare element tags (``H2O``, ``O2``, ``N2``), exactly matching the
-    ``ReadSpeciesSplitCatalog(basename="lines/")``  bundle that the  2.6
-    lecture loads.  The  ``-PWR2022``  /  ``-PWR2021``  /  ``-CKDMT``  suffixed
-    tags are separate, much heavier, line sets (in  ``isotopologues/``)
-    that are NOT  the  2.6  reference  data.
+    ARTS 3 resolves the bare element tags (``H2O``, ``O2``, ``N2``) to the
+    line files in the ``lines/`` directory of the  ``arts-cat-data`` package
+    downloaded by ``pa.data.download()``.  The ``-PWR2022`` / ``-PWR2021`` /
+    ``-CKDMT`` suffixed tags are separate, much heavier, line sets (in
+    ``isotopologues/``) that this exercise does not need.
     """
     allowed = {"H2O", "O2", "N2"}
     arts = []
@@ -63,41 +60,20 @@ def species_from_tags(tags):
     return arts
 
 
-def _xml_data_root() -> str:
-    """Best - effort location of the  ``arts - xml - data`` tree.
-
-    pyarts3 does not expose its data path on the public API, so we fall
-    back on the environment or the  standard download  location.
-    """
-    import os
-
-    candidates = [
-        os.getenv("ARTS_DATA_PATH"),
-        os.getenv("ARTS_INCLUDE_PATH"),
-        os.path.join(os.path.expanduser("~"), ".cache", "arts", "arts-xml-data-trunk"),
-        os.path.join(os.path.expanduser("~"), ".cache", "arts"),
-    ]
-    for cand in candidates:
-        if cand and os.path.isdir(cand):
-            return cand
-    raise FileNotFoundError(
-        f"Could not find the arts-xml-data tree. Set ARTS_DATA_PATH. Tried: {candidates}"
-    )
-
-
 def _read_alt_grid(basename: str = BNAME) -> np.ndarray:
-    """Read the  50 - point altitude  grid (m) from  the  profile's  ``t.xml``.
+    """Read the  50 - point altitude  grid (m) from the profile's ``t.xml``.
 
-    The workspace  object  for  ``atm_field``  does  not  expose the grid; the
-    first  ``Vector`` of rank - 1  (the  ``Altitude`` axis)  inside  the
-    temperature field holds it.
+    The file is located through the ARTS 3 data search path set up by
+    ``pa.data.download()``  (arts-xml-data shipped with the ARTS 3 release),
+    loaded as an ARTS 3 ``GriddedField3``,  and its ``Altitude`` axis returned.
     """
-    path = os.path.join(_xml_data_root(), basename, "t.xml")
-    tree = ET.parse(path)
-    for node in tree.getroot().iter("Vector"):
-        if node.get("rank", "") == "1" and node.get("shape", "") != "1":
-            return np.array([float(x) for x in node.text.split()], dtype=float)
-    raise ValueError(f"Altitude grid not found in {path}")
+    path = pa.arts.file.find(f"{basename}t.xml")
+    if path is None:
+        raise FileNotFoundError(
+            f"{basename}t.xml not found in the ARTS data path — did pa.data.download() run?"
+        )
+    gf = pa.xml.load(path)
+    return np.asarray(gf.grids[gf.gridnames.index("Altitude")], dtype=float)
 
 
 def _bt_from_intensity(freq: np.ndarray, intensity: np.ndarray) -> np.ndarray:
@@ -240,7 +216,7 @@ def calc_jacobians(
           alt  (n_alt,)       Altitude grid of the 50 atmosphere levels [m]
                               (ascending, surface -> TOA)
     """
-    _ = verbosity  # pyarts3 has no per-workspace verbosity
+
     pa.data.download()
     alt = _read_alt_grid()
     n_alt = len(alt)
@@ -250,6 +226,9 @@ def calc_jacobians(
     ws.freq_grid = freq
 
     # 1)  Absorbing species + line catalogue, restricted to the freq window.
+    #     ``abs_speciesSet`` must run before ``atm_fieldRead`` below: the read
+    #     auto-appends the matching species profiles (``H2O.xml`` etc.) from
+    #     the arts-xml-data profile directory to ``atm_field``.
     ws.abs_speciesSet(species=species_from_tags(list(species)))
     ws.ReadCatalogData()
     ws.abs_bandsSelectFrequencyByLine(fmin=fmin, fmax=fmax)
