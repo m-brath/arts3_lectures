@@ -13,6 +13,10 @@ This is the ARTS3 migration of the 2.6 exercise 04-jacobian.  It computes:
 * the **opacity profile**  $\\tau(z)$  for the selected frequency (running
   integral of the extinction coefficient from the top of the atmosphere down
   to  altitude  ``z``).
+
+The surface is a specular **Fresnel surface** with 0.4 nadir reflectivity
+(emissivity 0.6), *not* a blackbody -- the lecture needs a radiatively cool
+surface, as in the ARTS 2.6 version of the exercise.
 """
 import re
 
@@ -28,6 +32,21 @@ K_B = 1.380649e-23  # Boltzmann constant [J / K]
 
 # Profile (midlatitude - summer) with 50 altitudes  0  ->  1.2  m
 BNAME = "planets/Earth/afgl/midlatitude-summer/"
+
+# Surface: specular Fresnel surface, NOT a blackbody (the lecture requires a
+# radiatively cool surface — with emissivity < 1 the surface emits less than a
+# blackbody and reflects the cold downwelling radiation back to space).
+# ARTS 2.6 used a fixed specular reflectivity of 0.4
+# (``surface_scalar_reflectivity`` = 0.4 with
+# ``surface_rtprop_agendaSet("Specular_NoPol_ReflFix_SurfTFromt_surface")``);
+# the ARTS 3 equivalent is the ``FlatRealFresnel`` reflectance model driven by
+# a single real refractive index, with the index chosen so that the nadir
+# power reflectance  R(0°) = ((n-1)/(n+1))**2  reproduces  R = 0.4.
+# Kirchhoff's law then gives emissivity  1 - R  =  0.6.
+SURFACE_REFLECTIVITY = 0.4
+SURFACE_REFRACTIVE_INDEX = (
+    (1.0 + np.sqrt(SURFACE_REFLECTIVITY)) / (1.0 - np.sqrt(SURFACE_REFLECTIVITY))
+)
 
 
 def argclosest(array, value):
@@ -196,6 +215,13 @@ def calc_jacobians(
 ):
     """Run a clear-sky radiative-transfer calculation and its Jacobian.
 
+    The lower boundary is a specular Fresnel surface (``FlatRealFresnel``)
+    with the nadir reflectivity ``SURFACE_REFLECTIVITY`` = 0.4 and, by
+    Kirchhoff's law, emissivity 0.6 — *not* a blackbody.  The surface is thus
+    radiatively cool: it emits only 0.6 · B(T_surface) and mirrors the cold
+    downwelling atmospheric radiation into the upwelling field.  This matches
+    the ARTS 2.6 exercise setting (fixed specular reflectivity 0.4).
+
     Parameters:
         jacobian_quantity ("H2O" | "T"):
             Target for the per-atmosphere-level Jacobian.  ``H2O`` uses the
@@ -240,10 +266,18 @@ def calc_jacobians(
     ws.atm_fieldRead(toa=100e3, basename=BNAME, missing_is_zero=1)
     t_surface = float(np.asarray(ws.atm_field["t"].data).flatten()[0])
     ws.surf_field[pa.arts.SurfaceKey("t")] = t_surface
+    # Fresnel surface property (see SURFACE_REFLECTIVITY above):  the surface
+    # is not a blackbody but a specular, partially reflecting Fresnel surface.
+    ws.surf_field["scalar refractive index"] = SURFACE_REFRACTIVE_INDEX
 
     # 3)  Boundary conditions and the BT transform operator.
     ws.spectral_rad_space_agendaSet(option="UniformCosmicBackground")
-    ws.spectral_rad_surface_agendaSet(option="Blackbody")
+    # Surface radiance  I_up = (1 - R) * B(T_surface) + R * I_down(mirror dir)
+    # with the Fresnel reflectance R of the refractive index above -- the ARTS 3
+    # counterpart of ARTS 2.6's Specular_NoPol_ReflFix surface at 0.4
+    # reflectivity.
+    ws.spectral_surf_refl_agendaSet(option="FlatRealFresnel")
+    ws.spectral_rad_surface_agendaSet(option="SurfaceReflectance")
     ws.spectral_rad_transform_operatorSet(option="Tb")
 
     # 4)  Geometric ray path from the satellite down to the surface.
