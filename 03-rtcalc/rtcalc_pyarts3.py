@@ -20,7 +20,8 @@ def species_from_tags(tags):
     """Translate the lecture species tags to ARTS3 absorption species.
 
     ARTS3 resolves bare element tags (``H2O``, ``O2``, ``N2``) to the
-    ``lines/`` family in  ``arts - cat - data - trunk``, matching the
+    line files in the ``lines/`` directory of the ``arts-cat-data`` package
+    downloaded by ``pa.data.download()``, matching the
     ``ReadSpeciesSplitCatalog(basename="lines/")``  bundle that the  2.6
     lecture uses.  The  ``-PWR2022`` /  ``-CKDMT``  suffixed tags are
     separate, much heavier, line sets that are NOT  the  2.6 reference data.
@@ -124,11 +125,18 @@ def run_arts(
     ws.spectral_rad_surface_agendaSet(option="Blackbody")
     ws.spectral_rad_transform_operatorSet(option="Tb")
 
-    # 6. Observation geometry.  ARTS3 takes observer position as [alt, lat, lon]
-    #    and the ray is built down/up along the line of sight by the RT solver.
+    # 6. Observation geometry.  ARTS3 takes the observer position as [alt, lat, lon].
+    #    as_observer=1 turns pos/los into a proper sensor line of sight: the
+    #    ray is extended from the observer along the line of sight until it
+    #    leaves the model atmosphere or hits the surface, and the matching
+    #    boundary condition (cosmic background / blackbody surface) applies at
+    #    that end.  The sensor then receives the radiation arriving along the
+    #    line of sight: zenith angle 0 (up) sees downwelling sky radiation,
+    #    180 (nadir) sees the surface plus upwelling atmospheric radiation.
     ws.ray_pathGeometric(
         pos=[float(height), 0.0, 0.0],
         los=[float(zenith_angle), 0.0],
+        as_observer=1,
         max_stepsize=1000.0,
     )
 
