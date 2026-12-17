@@ -34,8 +34,8 @@ Differences to the legacy ARTS 2.6 script:
 Required Data Files:
 - atmosphere/atmospheres_true.xml: True atmospheric profiles
 - observation/dropsonde_T.xml: A priori and background data
-- observation/SensorCharacteristics_50GHz.xml: Sensor description
-  (generated/ contains the ARTS 3 simulation of the segment)
+- observation/generated/SensorCharacteristics_50GHz.xml: Sensor description
+  (the whole ``generated/`` set is the ARTS 3 simulation of the segment)
 
 Ported from a script created in the ARTS 2.6 lectures
 @author: Manfred Brath
@@ -63,9 +63,14 @@ parser.add_argument(
     default=0,
     help="retrieve only the first N profiles of the segment (0 = all)",
 )
-args = parser.parse_args()
+# parse_known_args() instead of parse_args(): in VS Code interactive mode the
+# ipykernel connection file appears in sys.argv as an unrecognised --f=...json
+# argument, which would make parse_args() abort with SystemExit(2).
+args, _ = parser.parse_known_args()
 
-os.makedirs("plots", exist_ok=True)
+# all data and plot paths are anchored at nlo.HERE (the script's directory)
+# so the script can be run from any working directory
+os.makedirs(nlo.HERE / "plots", exist_ok=True)
 
 # surface temperature
 surface_temperature = 300  # K
@@ -78,18 +83,20 @@ sensor_pos = 15e3
 sensor_los = 180.0
 
 # load true data
-atms = nlo.load_atmospheres("atmosphere/atmospheres_true.xml")
+atms = nlo.load_atmospheres(nlo.HERE / "atmosphere/atmospheres_true.xml")
 
 # load dropsonde data this will serve as a priori and background data
-dropsonde = nlo.load_dropsonde("observation/dropsonde_T.xml")
+dropsonde = nlo.load_dropsonde(nlo.HERE / "observation/dropsonde_T.xml")
 
 # load frequency data for 50 GHz channels
-sensor_characteristics = nlo.load_matrix("observation/generated/SensorCharacteristics_50GHz.xml")
+sensor_characteristics = nlo.load_matrix(
+    nlo.HERE / "observation/generated/SensorCharacteristics_50GHz.xml"
+)
 
 # load measurement vector (ARTS 3 simulation, see simulate_airborne_measurement_pyarts3.py)
-y_obs = nlo.load_matrix("observation/generated/y_obs_50GHz.xml")
+y_obs = nlo.load_matrix(nlo.HERE / "observation/generated/y_obs_50GHz.xml")
 
-lat = nlo.load_vector("observation/generated/lat.xml")
+lat = nlo.load_vector(nlo.HERE / "observation/generated/lat.xml")
 
 NeDT = 0.2  # K
 
@@ -188,7 +195,7 @@ ax[2].set_xlabel("Frequency [GHz]")
 ax[2].set_ylabel("Brightness temperature [K]")
 ax[2].legend()
 fig.tight_layout()
-fig.savefig("plots/temperature_single_profile.pdf")
+fig.savefig(nlo.HERE / "plots/temperature_single_profile.pdf")
 
 
 # new figure
@@ -219,7 +226,7 @@ ax2[1].legend()
 ax2[1].set_xlabel("Contributions / KK$^{-1}$")
 ax2[1].set_ylabel("Altitude [m]")
 fig2.tight_layout()
-fig2.savefig("plots/temperature_single_profile_diagnostics.pdf")
+fig2.savefig(nlo.HERE / "plots/temperature_single_profile_diagnostics.pdf")
 
 
 # %% now do the retrieval for the whole segment
@@ -345,6 +352,6 @@ ax[1, 2].set_ylabel("Altitude [km]")
 ax[1, 2].set_title("True Temperature T$_{true}$ [K]")
 
 fig.tight_layout()
-fig.savefig("plots/temperature_segment.pdf")
+fig.savefig(nlo.HERE / "plots/temperature_segment.pdf")
 
 plt.show()

@@ -39,6 +39,7 @@ The plots are saved in the following files:
 
 import os
 from copy import deepcopy
+from pathlib import Path
 import numpy as np
 import xarray as xa
 from scipy.interpolate import interp1d
@@ -52,6 +53,10 @@ from typhon.physics import e_eq_mixed_mk
 from typhon.constants import gas_constant_water_vapor
 
 # %% paths / constants
+
+# output paths are anchored at the script's directory so they land in the
+# exercise folder regardless of the working directory
+HERE = Path(__file__).parent
 
 data_folder = (
     "/scratch2/u237/user_data/mbrath/EarthCARE_Scenes/39320_test_data/"
@@ -510,17 +515,17 @@ ax_k.invert_yaxis()
 
 # %% save data
 
-batch_atms.savexml("atmosphere/atmospheres_true.xml")
-batch_aux1d.savexml("atmosphere/aux1d_true.xml")
-batch_aux2d.savexml("atmosphere/aux2d_true.xml")
+batch_atms.savexml(str(HERE / "atmosphere/atmospheres_true.xml"))
+batch_aux1d.savexml(str(HERE / "atmosphere/aux1d_true.xml"))
+batch_aux2d.savexml(str(HERE / "atmosphere/aux2d_true.xml"))
 
-dropsonde_T.savexml("observation/dropsonde_T.xml")
-dropsonde_WV.savexml("observation/dropsonde_WV.xml")
+dropsonde_T.savexml(str(HERE / "observation/dropsonde_T.xml"))
+dropsonde_WV.savexml(str(HERE / "observation/dropsonde_WV.xml"))
 
 # %% save figures
 
-os.makedirs('check_plots', exist_ok=True)
+os.makedirs(HERE / "check_plots", exist_ok=True)
 
-fig1.savefig("check_plots/profiles.pdf")
-fig.savefig("check_plots/columns.pdf")
-fig2.savefig("check_plots/dropsonde.pdf")
+fig1.savefig(HERE / "check_plots/profiles.pdf")
+fig.savefig(HERE / "check_plots/columns.pdf")
+fig2.savefig(HERE / "check_plots/dropsonde.pdf")

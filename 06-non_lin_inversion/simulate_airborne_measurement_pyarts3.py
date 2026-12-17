@@ -91,7 +91,10 @@ def main():
         default=["K", "V", "W", "F", "G"],
         help="subset of the bands K V W F G to simulate",
     )
-    args = parser.parse_args()
+    # parse_known_args() instead of parse_args(): in VS Code interactive mode
+    # the ipykernel connection file appears in sys.argv as an unrecognised
+    # --f=...json argument, which would make parse_args() abort with SystemExit(2).
+    args, _ = parser.parse_known_args()
 
     suffix_of = {"K": "22GHz", "V": "50GHz", "W": "90GHz", "F": "118GHz", "G": "183GHz"}
     for band in args.bands:
