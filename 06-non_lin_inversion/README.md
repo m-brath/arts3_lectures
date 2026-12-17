@@ -19,7 +19,10 @@ mamba run -n arts3Lectures python water_vapor_retrieval_pyarts3.py           # ~
 
 If `mamba run` does not work on your machine, call
 `$HOME/miniforge3/envs/arts3Lectures/bin/python` directly.  The first run downloads the
-ARTS 3 absorption catalogues (cached under `~/.cache/arts/`).
+ARTS 3 absorption catalogues (cached under `~/.cache/arts/`).  Note that
+`pa.data.download()` is silently skipped when the environment variables
+`ARTS_DATA_PATH` or `ARTS_INCLUDE_PATH` are set; make sure neither is set so
+the exercises use the standard catalogues shipped with the ARTS 3 release.
 
 ## Workflow
 
