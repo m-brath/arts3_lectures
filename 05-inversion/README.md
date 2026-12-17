@@ -12,6 +12,12 @@ mamba run -n arts3Lectures python simulate_measurement_pyarts3.py
 mamba run -n arts3Lectures python oem_pyarts3.py
 ```
 
+The first run downloads the ARTS 3 catalogues (cached under `~/.cache/arts/`).
+Note that `pa.data.download()` is silently skipped when the environment
+variables `ARTS_DATA_PATH` or `ARTS_INCLUDE_PATH` are set; make sure neither
+is set so the exercise uses the standard catalogues shipped with the ARTS 3
+release.
+
 The generator writes deterministic synthetic data as ARTS 3 `GriddedField1`
 XML files to `input/measurement_arts3.xml` and `input/x_true_arts3.xml`. The
 notebooks only read those generated files; they do not overwrite them. Run the
